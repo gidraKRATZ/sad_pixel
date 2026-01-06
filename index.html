@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>…</title>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body{
+      background:#050507;
+      color:#c9c9d1;
+      display:grid;
+      place-items:center;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      overflow:hidden;
+    }
+    .wrap{ text-align:center; padding:24px; }
+    .frame{
+      position:relative;
+      width:min(520px, 92vw);
+      border-radius:18px;
+      overflow:hidden;
+      box-shadow:0 22px 70px rgba(0,0,0,.65);
+      border:1px solid rgba(255,255,255,.06);
+    }
+    img{
+      display:block;
+      width:100%;
+      height:auto;
+      image-rendering:pixelated;
+      filter:contrast(1.05) brightness(.9);
+      transform:scale(1.02);
+    }
+    /* grain overlay */
+    .grain{
+      pointer-events:none;
+      position:absolute; inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+      mix-blend-mode:overlay;
+      opacity:.55;
+      animation: drift 6s linear infinite;
+    }
+    @keyframes drift{
+      from{ transform:translate3d(-10px,-6px,0); }
+      to{ transform:translate3d(10px,6px,0); }
+    }
+    .hint{
+      margin-top:14px;
+      opacity:.85;
+      letter-spacing:.02em;
+      font-size:14px;
+    }
+    button{
+      margin-top:16px;
+      border:1px solid rgba(255,255,255,.16);
+      background:rgba(255,255,255,.07);
+      color:#e9e9f2;
+      padding:10px 14px;
+      border-radius:999px;
+      cursor:pointer;
+      transition:transform .08s ease, background .2s ease, opacity .2s ease;
+      backdrop-filter: blur(8px);
+    }
+    button:hover{ background:rgba(255,255,255,.11); }
+    button:active{ transform:translateY(1px); }
+    button[disabled]{ opacity:.55; cursor:default; }
+    .sub{ margin-top:6px; font-size:12px; opacity:.65; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="frame">
+      <img src="img.png" alt="pixel art" />
+      <div class="grain"></div>
+    </div>
+
+    <div class="hint">Нажми, чтобы включить звук.</div>
+    <button id="play">▶ Включить</button>
+    <div class="sub">Если друг откроет ссылку — браузер всё равно попросит клик, иначе автозапуск блокируется.</div>
+  </div>
+
+  <audio id="audio" src="music.mp3" preload="auto" loop></audio>
+
+  <script>
+    const btn = document.getElementById('play');
+    const audio = document.getElementById('audio');
+
+    // попытка автозапуска (часто будет заблокировано — это норм)
+    window.addEventListener('load', () => {
+      audio.play().then(() => {
+        btn.textContent = '⏸ Играет';
+        btn.disabled = true;
+      }).catch(() => {});
+    });
+
+    btn.addEventListener('click', async () => {
+      try{
+        await audio.play();
+        btn.textContent = '⏸ Играет';
+        btn.disabled = true;
+      }catch(e){
+        alert('Браузер не дал включить звук. Попробуй нажать ещё раз.');
+      }
+    });
+  </script>
+</body>
+</html>
